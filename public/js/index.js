@@ -156,6 +156,13 @@ async function startWifiSession() {
     const res = await fetch('/api/wifi-session', { method: 'POST', cache: 'no-store' });
     const data = await res.json();
     if (!res.ok) {
+      // Serverless environments (Vercel) cannot hold Wi-Fi sessions — guide user to other tabs.
+      if (data.serverless) {
+        wifiQrPlaceholder.textContent = 'Wi-Fi QR unavailable here';
+        wifiUrlText.textContent = 'This deployment is stateless — Wi-Fi upload requires a local server.';
+        wifiStatusEl.textContent = 'Switch to the Pendrive or Drag & Drop tab to continue.';
+        return;
+      }
       throw new Error(data.error || 'Failed to create Wi-Fi session.');
     }
 

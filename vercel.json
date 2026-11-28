@@ -1,0 +1,33 @@
+{
+  "version": 2,
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index.js" },
+    { "source": "/upload",   "destination": "/public/upload.html" }
+  ],
+  "routes": [
+    { "src": "/assets/(.*)", "dest": "/assets/$1" },
+    { "src": "/js/(.*)",     "dest": "/public/js/$1" },
+    { "src": "/styles.css",  "dest": "/public/styles.css" },
+    { "src": "/thermal.html","dest": "/public/thermal.html" },
+    { "src": "/upload.html", "dest": "/public/upload.html" },
+    { "src": "/",            "dest": "/public/index.html" },
+    { "src": "/(.*)",        "dest": "/public/$1" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options",  "value": "nosniff" },
+        { "key": "Referrer-Policy",          "value": "no-referrer" },
+        { "key": "X-Frame-Options",          "value": "DENY" },
+        { "key": "Permissions-Policy",       "value": "camera=(self), microphone=(), geolocation=()" },
+        { "key": "Cross-Origin-Resource-Policy", "value": "same-origin" },
+        { "key": "Strict-Transport-Security","value": "max-age=31536000; includeSubDomains" },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; img-src 'self' blob: data:; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+        }
+      ]
+    }
+  ]
+}
