@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'">
+  <title>16mark — Laser Engraving</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/js/index.js"></script>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand-mark"><span class="brand-dot" aria-hidden="true"></span><span>16mark</span></div>
+      <span class="step-pill">Page 1 of 2</span>
+    </header>
+
+    <section class="hero">
+      <h1 class="hero-title">Laser Engraving</h1>
+      <div class="hero-rule" aria-hidden="true"></div>
+      <p class="hero-subtitle">Enter gold weight, load an engraving image locally, and review estimated confidence before thermal capture.</p>
+    </section>
+
+    <section class="card" aria-labelledby="weight-heading">
+      <h2 id="weight-heading" class="card-title">
+        <span class="step-badge">1</span>
+        <span>Gold Weight</span>
+      </h2>
+      <label class="field-label" for="weight-input">Weight in grams (0.01 – 10,000)</label>
+      <div class="input-row">
+        <input
+          id="weight-input"
+          class="text-input"
+          type="number"
+          min="0.01"
+          max="10000"
+          step="0.01"
+          inputmode="decimal"
+          placeholder="e.g. 24.50"
+          aria-describedby="weight-hint weight-error"
+          required
+        >
+        <span class="unit-tag">g</span>
+      </div>
+      <p id="weight-hint" class="hint-text">Valid range: 0.01 g to 10000.00 g (up to 2 decimal places).</p>
+      <p id="weight-error" class="error-msg" role="alert" hidden></p>
+    </section>
+
+    <section id="upload-section" class="card" aria-labelledby="upload-heading" hidden>
+      <h2 id="upload-heading" class="card-title">
+        <span class="step-badge">2</span>
+        <span>Upload Engraving Image</span>
+      </h2>
+
+      <div class="tablist" role="tablist" aria-label="Image input source">
+        <button id="tab-wifi" class="tab-btn" type="button" role="tab" aria-selected="true" aria-controls="panel-wifi" tabindex="0">Wi-Fi QR</button>
+        <button id="tab-pendrive" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-pendrive" tabindex="-1">Pendrive</button>
+        <button id="tab-drop" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-drop" tabindex="-1">Drag &amp; Drop</button>
+      </div>
+
+      <div id="panel-wifi" class="tabpanel" role="tabpanel" aria-labelledby="tab-wifi">
+        <div class="wifi-layout">
+          <div class="qr-frame">
+            <img id="wifi-qr-img" alt="One-time Wi-Fi upload QR code" hidden>
+            <span id="wifi-qr-placeholder" class="hint-text">Generating QR…</span>
+          </div>
+          <div class="wifi-meta">
+            <p class="hint-text">Scan with a phone on the <strong>same Wi-Fi network</strong>. One-time 128-bit token expires in <span id="wifi-timer" class="countdown">05:00</span>.</p>
+            <p id="wifi-url-text" class="mono-url" aria-live="polite">Generating session…</p>
+            <p id="wifi-status" class="hint-text" aria-live="polite">Waiting for phone upload…</p>
+            <div class="wifi-actions">
+              <button id="wifi-refresh-btn" class="btn btn-secondary" type="button">Regenerate QR</button>
+              <button id="wifi-copy-btn" class="btn btn-secondary" type="button" disabled>Copy URL</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="panel-pendrive" class="tabpanel" role="tabpanel" aria-labelledby="tab-pendrive" hidden>
+        <label class="field-label" for="pendrive-input">Select PNG or JPEG from USB drive / local folder (max 5 MB)</label>
+        <input id="pendrive-input" class="file-input" type="file" accept="image/png,image/jpeg">
+        <p class="hint-text">Files are verified by MIME + magic bytes and re-encoded via canvas to strip EXIF metadata.</p>
+      </div>
+
+      <div id="panel-drop" class="tabpanel" role="tabpanel" aria-labelledby="tab-drop" hidden>
+        <div id="drop-zone" class="drop-zone" role="button" tabindex="0" aria-label="Drop a PNG or JPEG image here, or press Enter to browse">
+          <p class="drop-title">Drop PNG or JPEG here</p>
+          <p class="hint-text">Or press Enter / Space to choose a file (max 5 MB, metadata stripped client-side).</p>
+        </div>
+        <input id="drop-input" type="file" accept="image/png,image/jpeg" hidden>
+      </div>
+
+      <p id="upload-error" class="error-msg" role="alert" hidden></p>
+    </section>
+
+    <section id="analysis-section" class="card" aria-labelledby="analysis-heading" hidden>
+      <h2 id="analysis-heading" class="card-title">
+        <span class="step-badge">3</span>
+        <span>Verification &amp; Confidence</span>
+      </h2>
+
+      <div id="preview-row" class="preview-row" hidden>
+        <img id="preview-img" class="preview-thumb" alt="Sanitized engraving preview">
+        <div>
+          <p id="preview-meta" class="hint-text"></p>
+          <p class="status-msg">EXIF/metadata stripped locally via canvas re-encoding.</p>
+        </div>
+      </div>
+
+      <div id="analyzing-box" class="analyzing-box" aria-live="polite" hidden>
+        <span class="pulse-ring" aria-hidden="true"></span>
+        <span>Analyzing…</span>
+      </div>
+
+      <div id="result-box" class="gauge-wrap" hidden>
+        <div class="gauge-box">
+          <svg class="gauge-svg" viewBox="0 0 140 140" role="img" aria-labelledby="gauge-label">
+            <defs>
+              <linearGradient id="gold-gauge-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f5d77a" />
+                <stop offset="52%" stop-color="#c9971c" />
+                <stop offset="100%" stop-color="#8a6414" />
+              </linearGradient>
+            </defs>
+            <circle class="gauge-track" cx="70" cy="70" r="56" />
+            <circle
+              id="gauge-progress"
+              class="gauge-progress"
+              cx="70"
+              cy="70"
+              r="56"
+              stroke="url(#gold-gauge-grad)"
+              stroke-dasharray="351.86"
+              stroke-dashoffset="351.86"
+            />
+          </svg>
+          <span id="gauge-value" class="gauge-center">0%</span>
+        </div>
+        <div>
+          <p id="gauge-label" class="gauge-caption">Estimated confidence (assumption)</p>
+          <p id="analysis-notes" class="hint-text"></p>
+        </div>
+      </div>
+
+      <div class="actions-bar">
+        <span></span>
+        <button id="next-btn" class="btn btn-primary" type="button" disabled>Next &rarr; Thermal Imaging</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

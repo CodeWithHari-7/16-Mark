@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'">
+  <title>16mark — Wi-Fi Image Upload</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/js/upload.js"></script>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand-mark"><span class="brand-dot" aria-hidden="true"></span><span>16mark</span></div>
+      <span class="step-pill">One-Time Wi-Fi Upload</span>
+    </header>
+
+    <section class="hero">
+      <h1 class="hero-title">Send Engraving Photo</h1>
+      <div class="hero-rule" aria-hidden="true"></div>
+      <p class="hero-subtitle">Select a PNG or JPEG image (max 5 MB). Metadata is stripped before transfer over your local Wi-Fi network.</p>
+    </section>
+
+    <section class="card">
+      <form id="phone-form">
+        <label class="field-label" for="phone-file">Choose PNG or JPEG image</label>
+        <input id="phone-file" class="file-input" type="file" accept="image/png,image/jpeg" required>
+        <p id="upload-status" class="status-msg" aria-live="polite" hidden></p>
+        <p id="upload-error" class="error-msg" role="alert" hidden></p>
+        <div class="actions-bar">
+          <span></span>
+          <button id="phone-submit" class="btn btn-primary" type="submit">Upload to Desktop</button>
+        </div>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'">
+  <title>16mark — Thermal Image Processing</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/assets/vendor/jspdf.umd.min.js" defer></script>
+  <script type="module" src="/js/thermal.js"></script>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand-mark"><span class="brand-dot" aria-hidden="true"></span><span>16mark</span></div>
+      <span class="step-pill">Page 2 of 2</span>
+    </header>
+
+    <section class="hero">
+      <h1 class="hero-title">Thermal Image Processing</h1>
+      <div class="hero-rule" aria-hidden="true"></div>
+      <p class="hero-subtitle">Capture a frame from the system camera, apply client-side false-color thermal LUT mapping, and export a report PDF.</p>
+    </section>
+
+    <div class="summary-strip" aria-label="Engraving metrics">
+      <span class="summary-chip">Gold Weight: <strong id="summary-weight">Not set</strong></span>
+      <span class="summary-chip">Confidence: <strong id="summary-confidence">Not set</strong></span>
+      <a id="back-link" class="btn btn-secondary" href="/index.html">&larr; Laser Engraving</a>
+    </div>
+
+    <section class="card" aria-labelledby="camera-heading">
+      <h2 id="camera-heading" class="card-title">
+        <span class="step-badge">1</span>
+        <span>Input from system camera</span>
+      </h2>
+
+      <div class="viewport-frame">
+        <video id="camera-video" class="media-view" autoplay playsinline muted></video>
+        <canvas id="thermal-canvas" class="media-view" hidden></canvas>
+      </div>
+
+      <div class="lut-legend" aria-hidden="true">
+        <span>Cool</span>
+        <div class="lut-bar"></div>
+        <span>Hot</span>
+      </div>
+
+      <p id="camera-status" class="hint-text" aria-live="polite">Initializing camera…</p>
+      <p id="camera-error" class="error-msg" role="alert" hidden></p>
+
+      <div class="actions-bar">
+        <button id="retry-camera-btn" class="btn btn-secondary" type="button" hidden>Retry Camera</button>
+        <div class="wifi-actions">
+          <button id="click-photo-btn" class="btn btn-primary" type="button" disabled>Click Photo</button>
+          <button id="retake-btn" class="btn btn-secondary" type="button" hidden>Retake</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="export-heading">
+      <h2 id="export-heading" class="card-title">
+        <span class="step-badge">2</span>
+        <span>Download PDF</span>
+      </h2>
+      <p class="hint-text">Generates <code>16mark_&lt;timestamp&gt;.pdf</code> locally with the thermal image, gold weight, confidence, and timestamp. Canvases are cleared immediately after export.</p>
+      <p id="export-status" class="status-msg" aria-live="polite" hidden></p>
+      <div class="actions-bar">
+        <span></span>
+        <button id="download-pdf-btn" class="btn btn-primary" type="button" disabled>Download PDF</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
